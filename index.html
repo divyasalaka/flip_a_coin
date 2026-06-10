@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coin Flip</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #1a1a2e;
+      color: #eee;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 32px;
+    }
+
+    h1 {
+      font-size: 2rem;
+      letter-spacing: 0.05em;
+      color: #e0c97f;
+    }
+
+    .coin-wrapper {
+      perspective: 800px;
+    }
+
+    .coin {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.6s ease;
+    }
+
+    .coin.flip {
+      animation: flipCoin 0.7s ease forwards;
+    }
+
+    @keyframes flipCoin {
+      0%   { transform: rotateY(0deg); }
+      50%  { transform: rotateY(900deg); }
+      100% { transform: rotateY(1800deg); }
+    }
+
+    .coin-face {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: bold;
+      backface-visibility: hidden;
+      border: 4px solid #b8973a;
+      box-shadow: 0 0 20px rgba(224, 201, 127, 0.3);
+    }
+
+    .coin-heads {
+      background: radial-gradient(circle at 40% 40%, #f5d87a, #c8961e);
+      color: #4a3000;
+    }
+
+    .coin-tails {
+      background: radial-gradient(circle at 40% 40%, #d4d4d4, #888);
+      color: #2a2a2a;
+      transform: rotateY(180deg);
+    }
+
+    #flip-btn {
+      padding: 14px 40px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      background: #e0c97f;
+      color: #1a1a2e;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    #flip-btn:hover {
+      background: #f5d87a;
+    }
+
+    #flip-btn:active {
+      transform: scale(0.96);
+    }
+
+    #flip-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      display: flex;
+      gap: 32px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: #16213e;
+      border: 1px solid #2a2a5a;
+      border-radius: 12px;
+      padding: 16px 24px;
+      min-width: 100px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #e0c97f;
+    }
+
+    .history {
+      background: #16213e;
+      border: 1px solid #2a2a5a;
+      border-radius: 12px;
+      padding: 20px 28px;
+      min-width: 280px;
+    }
+
+    .history h2 {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #888;
+      margin-bottom: 14px;
+    }
+
+    .history-list {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      list-style: none;
+      min-height: 48px;
+      align-items: center;
+    }
+
+    .history-item {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: bold;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      0%   { transform: scale(0.5); opacity: 0; }
+      80%  { transform: scale(1.1); }
+      100% { transform: scale(1);   opacity: 1; }
+    }
+
+    .history-item.heads {
+      background: radial-gradient(circle at 40% 40%, #f5d87a, #c8961e);
+      color: #4a3000;
+      border: 2px solid #b8973a;
+    }
+
+    .history-item.tails {
+      background: radial-gradient(circle at 40% 40%, #d4d4d4, #888);
+      color: #2a2a2a;
+      border: 2px solid #999;
+    }
+
+    .empty-history {
+      color: #444;
+      font-size: 0.9rem;
+    }
+
+    #result-label {
+      font-size: 1.4rem;
+      font-weight: bold;
+      height: 1.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    #result-label.heads { color: #f5d87a; }
+    #result-label.tails { color: #bbb; }
+  </style>
+</head>
+<body>
+  <h1>Coin Flip</h1>
+
+  <div class="coin-wrapper">
+    <div class="coin" id="coin">
+      <div class="coin-face coin-heads">HEADS</div>
+      <div class="coin-face coin-tails">TAILS</div>
+    </div>
+  </div>
+
+  <div id="result-label">&nbsp;</div>
+
+  <button id="flip-btn" onclick="flipCoin()">Flip</button>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="stat-label">Total Flips</div>
+      <div class="stat-value" id="total">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Heads</div>
+      <div class="stat-value" id="heads-count">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">Tails</div>
+      <div class="stat-value" id="tails-count">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">H : T Ratio</div>
+      <div class="stat-value" id="ratio">—</div>
+    </div>
+  </div>
+
+  <div class="history">
+    <h2>Last 5 Results</h2>
+    <ul class="history-list" id="history-list">
+      <li class="empty-history">No flips yet</li>
+    </ul>
+  </div>
+
+  <script>
+    let total = 0;
+    let headsCount = 0;
+    let tailsCount = 0;
+    const history = [];
+
+    function flipCoin() {
+      const btn = document.getElementById('flip-btn');
+      const coin = document.getElementById('coin');
+
+      btn.disabled = true;
+      coin.classList.remove('flip');
+      void coin.offsetWidth; // reflow to restart animation
+      coin.classList.add('flip');
+
+      const result = Math.random() < 0.5 ? 'heads' : 'tails';
+
+      setTimeout(() => {
+        applyResult(result);
+        coin.classList.remove('flip');
+        // Show the winning face
+        coin.style.transform = result === 'tails' ? 'rotateY(180deg)' : 'rotateY(0deg)';
+        btn.disabled = false;
+      }, 700);
+    }
+
+    function applyResult(result) {
+      total++;
+      if (result === 'heads') headsCount++; else tailsCount++;
+
+      history.unshift(result);
+      if (history.length > 5) history.pop();
+
+      const label = document.getElementById('result-label');
+      label.textContent = result === 'heads' ? 'Heads!' : 'Tails!';
+      label.className = result;
+
+      document.getElementById('total').textContent = total;
+      document.getElementById('heads-count').textContent = headsCount;
+      document.getElementById('tails-count').textContent = tailsCount;
+
+      const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+      if (headsCount > 0 && tailsCount > 0) {
+        const g = gcd(headsCount, tailsCount);
+        document.getElementById('ratio').textContent =
+          `${headsCount / g}:${tailsCount / g}`;
+      } else {
+        document.getElementById('ratio').textContent =
+          headsCount > 0 ? `${headsCount}:0` : `0:${tailsCount}`;
+      }
+
+      const list = document.getElementById('history-list');
+      list.innerHTML = history.map(r =>
+        `<li class="history-item ${r}">${r === 'heads' ? 'H' : 'T'}</li>`
+      ).join('');
+    }
+  </script>
+</body>
+</html>
